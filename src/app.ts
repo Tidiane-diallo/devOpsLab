@@ -14,7 +14,7 @@ app.use(express.json());
 
 
 app.get ("/", (req, res) => {
-    res.send("DevOpsLab API fonctionne correctement !");
+    res.send("DevOpsLab API fonctionne correctement ! — Déploiement automatique CI/CD réussi");
 })
 
 app.get("/health", (req, res) => {
