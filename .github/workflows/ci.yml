@@ -77,3 +77,31 @@ jobs:
             ghcr.io/tidiane-diallo/devopslab-api:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/Tidiane-diallo/devOpsLab
+
+
+  deploy:
+    name: Déployer DevOpsLab sur Render
+    needs: publish
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Déclencher le déploiement Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMAGE_REF: ghcr.io/tidiane-diallo/devopslab-api:sha-${{ github.sha }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "Erreur : secret RENDER_DEPLOY_HOOK absent"
+            exit 1
+          fi
+
+          curl --fail --silent --show-error --get \
+            --data-urlencode "imgURL=${IMAGE_REF}" \
+            "$RENDER_DEPLOY_HOOK" > /dev/null
+
+          echo "Demande de déploiement envoyée à Render"
+
