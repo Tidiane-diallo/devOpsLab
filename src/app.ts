@@ -1,4 +1,6 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { openapiDocument } from "./docs/openapi.js";
 import { isTaskTitleValid } from "./tasks/task.validation.js";
 import {
     createTask,
@@ -11,6 +13,8 @@ import {
 
 const app = express(); 
 app.use(express.json());
+app.use("/docs", swaggerUi.serve);
+app.get("/docs", swaggerUi.setup(openapiDocument));
 
 
 app.get ("/", (req, res) => {
