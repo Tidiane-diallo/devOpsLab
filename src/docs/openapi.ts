@@ -5,7 +5,7 @@ export const openapiDocument = {
   info: {
     title: "DevOpsLab API",
     version: "1.0.0",
-    description: "API REST de gestion des tâches du projet DevOpsLab",
+    description: "api rest de gestion des taches du projet DevOpsLab",
   },
 
   servers: [{ url: "/" }],
@@ -19,20 +19,20 @@ export const openapiDocument = {
     "/health": {
       get: {
         tags: ["Monitoring"],
-        summary: "Vérifier la disponibilité de l'API",
+        summary: "Verifier la disponibilite de l'api",
         responses: {
-          "200": { description: "API opérationnelle" },
+          "200": { description: "Api operationnelle" },
         },
       },
     },
 
     "/api/tasks": {
       get: {
-        tags: ["Tâches"],
-        summary: "Consulter toutes les tâches",
+        tags: ["Taches"],
+        summary: "Consulter toutes les taches",
         responses: {
           "200": {
-            description: "Liste des tâches",
+            description: "Liste des taches",
             content: {
               "application/json": {
                 schema: {
@@ -47,7 +47,7 @@ export const openapiDocument = {
 
       post: {
         tags: ["Tâches"],
-        summary: "Créer une nouvelle tâche",
+        summary: "Creer une nouvelle tache",
         requestBody: {
           required: true,
           content: {
@@ -58,7 +58,7 @@ export const openapiDocument = {
                 properties: {
                   title: {
                     type: "string",
-                    example: "Apprendre Prometheus",
+                    example: "Apprendre prometheus",
                   },
                   scheduledAt: {
                     type: "string",
@@ -72,14 +72,14 @@ export const openapiDocument = {
         },
         responses: {
           "201": {
-            description: "Tâche créée",
+            description: "Tache cree",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/Task" },
               },
             },
           },
-          "400": { description: "Données invalides" },
+          "400": { description: "Donnaes invalides" },
         },
       },
     },
@@ -94,13 +94,13 @@ export const openapiDocument = {
             type: "integer",
             minimum: 1,
           },
-          description: "Identifiant de la tâche",
+          description: "Identifiant de la tache",
         },
       ],
 
       get: {
-        tags: ["Tâches"],
-        summary: "Consulter une tâche par son identifiant",
+        tags: ["Taches"],
+        summary: "consulter une tache par son identifiant",
         responses: {
           "200": {
             description: "Tâche trouvée",
@@ -116,8 +116,8 @@ export const openapiDocument = {
       },
 
       patch: {
-        tags: ["Tâches"],
-        summary: "Modifier le statut d'une tâche",
+        tags: ["Taches"],
+        summary: "Modifier le statut d'une tache",
         requestBody: {
           required: true,
           content: {
@@ -137,24 +137,24 @@ export const openapiDocument = {
         },
         responses: {
           "200": {
-            description: "Tâche modifiée",
+            description: "Tache modifiee",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/Task" },
               },
             },
           },
-          "400": { description: "Données invalides" },
-          "404": { description: "Tâche introuvable" },
+          "400": { description: "Donnees invalides" },
+          "404": { description: "Tache introuvable" },
         },
       },
 
       delete: {
-        tags: ["Tâches"],
-        summary: "Supprimer une tâche",
+        tags: ["Taches"],
+        summary: "Supprimer une tache",
         responses: {
           "200": {
-            description: "Tâche supprimée",
+            description: "Tache supprimee",
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/Task" },
@@ -162,7 +162,7 @@ export const openapiDocument = {
             },
           },
           "400": { description: "Identifiant invalide" },
-          "404": { description: "Tâche introuvable" },
+          "404": { description: "Tache introuvable" },
         },
       },
     },

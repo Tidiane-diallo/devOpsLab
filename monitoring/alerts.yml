@@ -1,0 +1,26 @@
+
+groups:
+  - name: devopslab-availability
+    rules:
+      - alert: DevOpsLabAPIDown
+        expr: up{job="devopslab-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "L'Api DevOpsLab est indisponible"
+          description: "la cible {{ $labels.instance }} ne repond plus depuis au moins une minute."
+
+      - alert: DevOpsLabHigh5xxErrorRate
+        expr: |
+          (
+            sum(rate(devopslab_http_requests_total{job="devopslab-api",status_code=~"5.."}[5m]))
+            /
+            sum(rate(devopslab_http_requests_total{job="devopslab-api"}[5m]))
+          ) > 0.10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taux elevé d'erreurs HTTP 5xx"
+          description: "plus de 10 % des requetes HTTP sont en erreur 5xx depuis au moins une minute."
