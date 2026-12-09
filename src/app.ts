@@ -2,6 +2,7 @@ import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { openapiDocument } from "./docs/openapi.js";
 import { isTaskTitleValid } from "./tasks/task.validation.js";
+import { metricsRegistry } from "./monitoring/metrics.js";
 import {
     createTask,
     getTasks,
@@ -10,11 +11,62 @@ import {
     deleteTask,
 } from "./tasks/task.store.js";
 
+import {
+  httpRequestsTotal,
+  httpRequestDuration,
+} from "./monitoring/metrics.js";
 
 const app = express(); 
+
+
+app.use((req, res, next) => {
+  // Ne pas compter les consultations des metriques
+  // ni les ressources de Swagger UI.
+  if (req.path === "/metrics" || req.path.startsWith("/docs")) {
+    next();
+    return;
+  }
+
+  const start = process.hrtime.bigint();
+
+  res.once("finish", () => {
+    const elapsedSeconds =
+      Number(process.hrtime.bigint() - start) / 1_000_000_000;
+
+    const route =
+      typeof req.route?.path === "string"
+        ? req.route.path
+        : "unmatched";
+
+    const labels = {
+      method: req.method,
+      route,
+      status_code: String(res.statusCode),
+    };
+
+    httpRequestsTotal.inc(labels);
+    httpRequestDuration.observe(labels, elapsedSeconds);
+  });
+
+  next();
+});
+
+
 app.use(express.json());
 app.use("/docs", swaggerUi.serve);
 app.get("/docs", swaggerUi.setup(openapiDocument));
+
+app.get("/metrics", async (_req, res) => {
+
+  if (process.env.METRICS_ENABLED !== "true") {
+    res.sendStatus(404);
+    return;
+  }
+
+  res.setHeader("Content-Type", metricsRegistry.contentType);
+  const metrics = await metricsRegistry.metrics();
+  res.end(metrics);
+});
 
 
 app.get ("/", (req, res) => {
